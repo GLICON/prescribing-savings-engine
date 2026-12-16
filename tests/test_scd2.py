@@ -10,7 +10,7 @@ from nhs_rx.transforms.scd2 import scd2_merge
 # Mark every test in this file as a "spark" test (slower; skip with: pytest -m "not spark")
 pytestmark = pytest.mark.spark
 # A throwaway table just for this test
-TABLE = "spark_catalog.default.test_dim_practice"
+TABLE = "default.test_dim_practice"
 
 
 def practices(spark, icb_for_z2: str, month: str):
