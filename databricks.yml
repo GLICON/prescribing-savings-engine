@@ -3,7 +3,7 @@
 # See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
 
 bundle:
-  name: nhs-rx
+  name: prescribing-savings-engine
 
 # build my package (src/nhs_rx) into a wheel so the job can install it
 artifacts:
@@ -28,8 +28,8 @@ targets:
 
 resources:
   jobs:
-    nhs_rx_lakehouse:
-      name: nhs-rx-lakehouse
+    lakehouse_job:
+      name: prescribing-savings-lakehouse
 
       # so I can run the job for a different month
       parameters:
