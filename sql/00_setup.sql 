@@ -1,0 +1,7 @@
+--Run on SQL Editor or Dagster
+--Creates the schema (a folder for our tables) and the volume (a folder for raw files).
+CREATE SCHEMA IF NOT EXISTS workspace.nhs_rx
+  COMMENT 'Prescribing Variation & Savings Engine';
+
+CREATE VOLUME IF NOT EXISTS workspace.nhs_rx.landing
+  COMMENT 'Raw files uploaded by Dagster: EPD monthly parts, patient counts, IMD';

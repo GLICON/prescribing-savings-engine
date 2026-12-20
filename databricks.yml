@@ -1,0 +1,96 @@
+# Databricks Asset Bundle = Iac for Databricks.
+# This is a Databricks asset bundle definition for nhs-rx.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+
+bundle:
+  name: nhs-rx
+
+# build my package (src/nhs_rx) into a wheel so the job can install it
+artifacts:
+  nhs_rx_wheel:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
+variables:
+  catalog:
+    default: workspace
+  schema:
+    default: nhs_rx
+  volume:
+    default: landing # where the raw files get uploaded
+
+targets:
+  dev:
+    # dev mode adds "[dev my_name]" to the job name
+    mode: development
+    default: true
+
+resources:
+  jobs:
+    nhs_rx_lakehouse:
+      name: nhs-rx-lakehouse
+
+      # so I can run the job for a different month
+      parameters:
+        - name: month
+          default: "2025-09"
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+            dependencies:
+              - ./dist/*.whl
+
+      # bronze -> silver -> gold -> stats, each waits for the one before
+      tasks:
+        - task_key: bronze
+          environment_key: default
+          python_wheel_task:
+            package_name: nhs_rx
+            entry_point: nhs-rx-bronze # from [project.scripts] in pyproject.toml
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--landing=/Volumes/${var.catalog}/${var.schema}/${var.volume}"
+              - "--month={{job.parameters.month}}"
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          environment_key: default
+          python_wheel_task:
+            package_name: nhs_rx
+            entry_point: nhs-rx-silver
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--landing=/Volumes/${var.catalog}/${var.schema}/${var.volume}"
+              - "--month={{job.parameters.month}}"
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          environment_key: default
+          python_wheel_task:
+            package_name: nhs_rx
+            entry_point: nhs-rx-gold
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--landing=/Volumes/${var.catalog}/${var.schema}/${var.volume}"
+              - "--month={{job.parameters.month}}"
+
+        - task_key: stats
+          depends_on:
+            - task_key: gold
+          environment_key: default
+          python_wheel_task:
+            package_name: nhs_rx
+            entry_point: nhs-rx-stats
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--landing=/Volumes/${var.catalog}/${var.schema}/${var.volume}"
+              - "--month={{job.parameters.month}}"
