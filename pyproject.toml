@@ -14,7 +14,7 @@ description = "NHS prescribing variation and generic-switch savings engine"
 readme = "README.md"
 requires-python = ">=3.10"       # needs Python 3.10 or newer
 # Libraries my project always needs
-dependencies = ["requests>=2.31", "pyyaml>=6.0", "pandas>=2.0", "statsmodels>=0.14.5", "scipy>=1.11"]
+dependencies = ["requests>=2.31", "pyyaml>=6.0", "pandas>=2.0","numpy<2", "statsmodels>=0.14.5", "scipy>=1.11"]
 
 # Extra libraries, split into groups so I only install what I need
 [project.optional-dependencies]
