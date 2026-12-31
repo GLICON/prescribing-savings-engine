@@ -1,0 +1,29 @@
+# CD: when code is merged to main, GitHub updates the
+# Databricks job for me, so Databricks always runs the latest code.
+# 2 repository secrets needed/saved
+
+name: Deploy # the name shown in the GitHub Actions tab
+
+on: # when this workflow runs
+  push:
+    branches: [main]
+    paths: ["src/**", "databricks.yml", "pyproject.toml"] # only when Databricks code changes
+  workflow_dispatch: # adds a "Run workflow" button for a manual deploy
+
+jobs:
+  deploy: # the name of this job
+    runs-on: ubuntu-latest # GitHub gives me a fresh Linux machine for each run
+
+    # The databricks command reads these two values to log in
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} # my workspace URL, from GitHub Secrets
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }} # my token, from GitHub Secrets (never in code)
+
+    steps:
+      - uses: actions/checkout@v4 # download my code onto the machine
+      - uses: actions/setup-python@v5 # install Python
+        with:
+          python-version: "3.11" # the same version I use locally
+      - run: pip install build # databricks.yml uses it to build the wheel
+      - uses: databricks/setup-cli@main # installs the databricks command
+      - run: databricks bundle deploy --target dev # update the job in my workspace
