@@ -60,6 +60,8 @@ resources:
           depends_on:
             - task_key: bronze
           environment_key: default
+          max_retries: 0
+          disable_auto_optimization: true
           python_wheel_task:
             package_name: nhs_rx
             entry_point: nhs-rx-silver
