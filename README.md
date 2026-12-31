@@ -107,5 +107,7 @@ Newest first.
 
 | Date | What happened | What I did | Status |
 |---|---|---|---|
+| 31 Dec 2026 | Databricks Free Edition blocked new job runs ("triggering new runs … disabled temporarily") after a day of test runs. Serverless auto-optimization was also retrying each failed task, so every code error ran twice. | Turned off automatic retries, batched fixes so each change needs one run, and waited for the daily quota to reset. | Workaround in place |
+| 20 Dec 2026 | The first Databricks runs failed before any data was read. My package's requirements upgraded SciPy and then NumPy 2 on top of Databricks' preinstalled libraries: first the old statsmodels broke (`_lazywhere` removed from SciPy), then PyArrow, which Spark needs, broke on NumPy 2. | Required `statsmodels>=0.14.5` and pinned `numpy<2` in `pyproject.toml` so my packages stay compatible with Databricks' own. | Fixed issues|
 | 23 Nov 2026 | OpenPrescribing's API started returning a Cloudflare `403 Forbidden` to scripted requests, even with a custom User-Agent. | It is only an outside cross-check, so `scripts/check_apis.py` now warns instead of failing. Logged it as a GitHub issue. | Workaround in place. Moving the cross-check to NHSBSA Prescription Cost Analysis |
 | 23 Nov 2026 | NHSBSA's "run SQL on the data" endpoint returned `400` for the newest month. | Not needed: the pipeline downloads the monthly file instead. The check script reports it and carries on. | No action needed |
