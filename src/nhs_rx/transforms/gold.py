@@ -113,7 +113,7 @@ def top_switches_by_icb(savings: DataFrame, top_n: int = 20) -> DataFrame:
         F.countDistinct("practice_code").alias("practices"),  # how many practices prescribe it
     )
     # A "window" ranks rows WITHIN each ICB (and month), biggest saving = rank 1
-    rank_window = Window.partitionBy("month", "icb_code").orderBy(F.desc("potential_savings"))
+    rank_window = Window.partitionBy("month", "icb_code").orderBy(F.desc("potential_saving"))
     return (
         by_switch.filter(F.col("potential_saving") > 0)  # ignore switches that save nothing
         .withColumn("rank_in_icb", F.row_number().over(rank_window))
